@@ -45,7 +45,7 @@ async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promi
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "setExam-Exam": "1",
+            "x-exam": "1",
             "x-exam-db": dbVersion,
           },
           body: JSON.stringify(body),
@@ -1418,7 +1418,7 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
                         const r = await fetch("/api/import", {
                           method: "POST",
                           headers: {
-                            "setExam-Exam": "1",
+                            "x-exam": "1",
                             "Content-Type": "application/octet-stream",
                           },
                           body: file,

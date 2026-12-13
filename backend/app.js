@@ -22,6 +22,7 @@ app.use((req, res, next) => {
   });
   next();
 });
+app.get("/health", (req, res) => res.status(200).json({ status: "ok" }));
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
   const proxyOrigin = process.env.CODESPACE_NAME
@@ -296,6 +297,7 @@ if (process.env.NODE_ENV === "production")
       next();
     },
     express.static(resolve("dist")),
+    (req, res) => res.sendFile(resolve("dist/index.html")),
   );
 else {
   const { createServer: createVite } = await import("vite");

@@ -29,6 +29,10 @@ async function client() {
 const a = await client(),
   b = await client(),
   db = await a.get("catalog");
+const health = await fetch(origin + "/health");
+assert.equal(health.status, 200);
+assert.deepEqual(await health.json(), { status: "ok" });
+assert.equal(health.headers.get("set-cookie"), null);
 assert.equal(db.questions.length, 599);
 const fake = "session-test-not-a-real-key";
 const response = await a.post("settings", { key: fake });
@@ -42,6 +46,12 @@ assert.equal(
 );
 assert.equal(
   (await a.post("settings", { key: "" }, { "X-Exam": "" })).status,
+  403,
+);
+assert.equal(
+  (
+    await a.post("settings", {}, { "X-Exam": "", "setExam-Exam": "1" })
+  ).status,
   403,
 );
 assert.equal((await a.post("settings", { key: "" })).status, 200);
