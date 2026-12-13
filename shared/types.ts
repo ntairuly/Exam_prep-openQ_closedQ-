@@ -13,6 +13,7 @@ export type Question = Meta & {
   options?: { id: string; text: string }[];
 };
 export type Catalog = {
+  banks: { id: string; title: string; selected: boolean }[];
   version: string;
   questions: Meta[];
   variants: Record<string, string[]>;

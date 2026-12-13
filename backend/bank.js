@@ -79,8 +79,8 @@ export async function loadBank(buffer) {
       };
       const closed = (options, keys, f) => {
         if (
-          options.length !== 5 ||
-          new Set(options.map((o) => o?.id)).size !== 5 ||
+          options.length < 2 || options.length > slots.length ||
+          new Set(options.map((o) => o?.id)).size !== options.length ||
           options.some(
             (o) =>
               typeof o?.id !== "string" ||
@@ -122,7 +122,7 @@ export async function loadBank(buffer) {
           Object.assign(
             q,
             closed(
-              slots.map((i) => ({
+              slots.filter((i) => r["option_" + i] || r["option_" + i + "_id"]).map((i) => ({
                 id: need("option_" + i + "_id"),
                 text: need("option_" + i),
               })),

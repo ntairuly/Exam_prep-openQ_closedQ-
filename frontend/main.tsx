@@ -604,6 +604,7 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
   }
   const values = (items: string[]): [string, string][] =>
     items.map((v) => [v, v]);
+  const bank = db.banks.find((item) => item.selected)!;
   const current = q?.uid === uid ? q : undefined;
   return (
     <>
@@ -615,7 +616,7 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
           ⚙
         </button>
         <button className="brand" onClick={() => go("home")}>
-          Logistics Exam
+          Главное меню
         </button>
         <small
           className={
@@ -641,7 +642,19 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
         )}
         {page === "home" && (
           <>
-            <h1>Планирование и контроллинг в логистике</h1>
+            <section className="study-overview">
+              <label className="bank-picker">Выберите тест
+                <select value={bank.id} disabled={busy} onChange={(event) => {
+                  const id = event.target.value;
+                  run(async () => {
+                    await api("bank", { id });
+                    location.reload();
+                  });
+                }}>
+                  {db.banks.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                </select>
+              </label>
+              <h1>{bank.id === "logistics" ? "Планирование и контроллинг в логистике" : bank.title}</h1>
             <div className="summary">
               {base.length} вопросов ·{" "}
               {base.filter((q) => q.type === "MCQ").length} закрытых ·{" "}
@@ -653,7 +666,7 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
               Изучено {learned.size} из {base.length} · Для повторения:{" "}
               {repeats.size}
             </p>
-            <progress value={learned.size} max={base.length} />
+            <progress aria-label="Изучено вопросов" value={learned.size} max={base.length} />
             {a && (
               <button
                 className="primary"
@@ -664,9 +677,11 @@ function App({ db, initial }: { db: Catalog; initial: Settings }) {
                   : "Продолжить незавершённый тест"}
               </button>
             )}
+            </section>
+            <h2>Режим подготовки</h2>
             <div className="grid">
               {modes.map((m, i) => (
-                <button className="tile" key={m} onClick={() => menu(i)}>
+                (i !== 3 || db.cases.length > 0) && <button className="tile" key={m} onClick={() => menu(i)}>
                   <i>{icons[i]}</i>
                   <strong>{m}</strong>
                   <small>{descriptions[i]}</small>

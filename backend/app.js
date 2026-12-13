@@ -8,6 +8,15 @@ import { sessionStore, ttl } from "./sessions.js";
 import { reference, finalResult } from "./results.js";
 import { grade, models } from "./gemini.js";
 const main = await loadBank(await readFile("questions.xlsx"));
+const builtins = new Map([
+  ["logistics", { title: "Логистика", db: main }],
+  ["se", { title: "SE", db: await loadBank(await readFile("questions_SE.xlsx")) }],
+]);
+function banksFor(session) {
+  const banks = new Map(builtins);
+  if (session.imported) banks.set("custom", { title: "Личная база", db: session.imported });
+  return banks;
+}
 const app = express(),
   server = createServer(app),
   sessions = sessionStore();
@@ -139,15 +148,24 @@ app.post(
     )
       return res.status(413).json({ error: "Слишком большой архив" });
     const db = await loadBank(req.body);
+    req.s.imported = db;
     req.s.db = db;
     req.s.cache.clear();
     res.json({ version: db.version });
   },
 );
+app.post("/api/bank", (req, res) => {
+  const bank = banksFor(req.s).get(req.body?.id);
+  if (!bank) return res.status(400).json({ error: "Неизвестный тест" });
+  req.s.db = bank.db;
+  req.s.cache.clear();
+  res.json({ version: bank.db.version });
+});
 app.get("/api/catalog", (req, res) => {
   const db = req.s.db;
   res.json({
     version: db.version,
+    banks: [...banksFor(req.s)].map(([id, bank]) => ({ id, title: bank.title, selected: bank.db === db })),
     cases: [...db.cases.values()].map(({ context, ...rest }) => rest),
     variants: Object.fromEntries(db.variants),
     questions: [...db.questions.values()].map(
